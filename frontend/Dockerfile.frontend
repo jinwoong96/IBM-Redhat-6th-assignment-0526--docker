@@ -1,0 +1,23 @@
+FROM node:20-alpine AS build
+
+WORKDIR /app
+
+# package.json만 먼저 복사
+# 수정빈도가 낮은 파일부터 먼저 복사해서 넣는다.
+COPY frontend/package*.json ./
+
+RUN npm install
+
+# package.json외 실제 소스코드를 컨테이너 안으로 복사
+# 컨테이너 안에서 build를 하면 dist 폴더가 생성된다
+COPY frontend ./
+RUN npm run build
+
+
+FROM nginx:alpine
+
+COPY --from=build /app/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
